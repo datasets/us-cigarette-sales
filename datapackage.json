@@ -1,6 +1,6 @@
 {
   "name": "us-cigarette-sales",
-  "title": "US Cigarette Sales, Prices and Taxes by State",
+  "title": "US Cigarette Sales, Prices and Taxes by State, 1970–2019",
   "description": "Cigarette packs sold per person, and the average price and tax on a pack, in every US state from 1970 to 2019. Sales fell from about 134 packs a person in 1978 to 34 in 2019.",
   "keywords": [
     "cigarette sales by state",
@@ -88,7 +88,7 @@
           {
             "name": "price_usd",
             "type": "number",
-            "description": "Average price of a pack on 1 November, in dollars of the time. Includes federal and state cigarette tax, not sales tax.",
+            "description": "Average price of a pack on 1 November, in dollars of the time. Includes federal and state cigarette tax, not sales tax. New York's also include New York City's tax in at least some years.",
             "constraints": {
               "required": true,
               "minimum": 0
@@ -124,7 +124,7 @@
           {
             "name": "federal_and_state_tax_usd",
             "type": "number",
-            "description": "Federal and state tax per pack together on 1 November, as the source gives it. Can differ from the two columns before it if a state changed its tax after June.",
+            "description": "Federal and state tax per pack together on 1 November, as the source gives it. Can differ from the two columns before it if a state changed its tax after June. Looks too low in the source for Hawaii in 2009 and North Carolina in 2006 to 2008.",
             "constraints": {
               "required": true,
               "minimum": 0
@@ -466,5 +466,6 @@
         ]
       }
     }
-  ]
+  ],
+  "status": "structured"
 }
