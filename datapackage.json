@@ -1,0 +1,470 @@
+{
+  "name": "us-cigarette-sales",
+  "title": "US Cigarette Sales, Prices and Taxes by State",
+  "description": "Cigarette packs sold per person, and the average price and tax on a pack, in every US state from 1970 to 2019. Sales fell from about 134 packs a person in 1978 to 34 in 2019.",
+  "keywords": [
+    "cigarette sales by state",
+    "cigarette prices by state",
+    "cigarette tax by state",
+    "tobacco tax",
+    "smoking in the united states",
+    "tax burden on tobacco",
+    "packs per capita",
+    "public health"
+  ],
+  "licenses": [
+    {
+      "name": "ODC-BY-1.0",
+      "path": "http://opendatacommons.org/licenses/by/1.0/",
+      "title": "Open Data Commons Attribution License"
+    }
+  ],
+  "sources": [
+    {
+      "title": "CDC, The Tax Burden on Tobacco, 1970-2019 (compiled by Orzechowski and Walker)",
+      "path": "https://data.cdc.gov/Policy/The-Tax-Burden-on-Tobacco-1970-2019/7nwe-3aj9"
+    },
+    {
+      "title": "US Bureau of Economic Analysis, table SAINC1 (Census Bureau population estimates)",
+      "path": "https://apps.bea.gov/regional/downloadzip.htm"
+    },
+    {
+      "title": "US Bureau of Labor Statistics, consumer price index CPI-U, from FRED",
+      "path": "https://fred.stlouisfed.org/series/CPIAUCNS"
+    },
+    {
+      "title": "US Alcohol and Tobacco Tax and Trade Bureau, historical tax rates",
+      "path": "https://www.ttb.gov/tax-audit/historical-tax-rates"
+    }
+  ],
+  "upkeep": {
+    "mode": "frozen",
+    "snapshot": "2026-12-23"
+  },
+  "resources": [
+    {
+      "path": "data/us-cigarette-sales.csv",
+      "name": "by-state",
+      "title": "Packs sold per person, price and tax per pack, by state and year",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "state",
+            "type": "string",
+            "description": "State, District of Columbia, or United States. The United States rows are worked out from the states.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "state_code",
+            "type": "string",
+            "description": "Two-letter postal code; US for the whole country.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year. Sales are for the fiscal year ending 30 June; prices are for 1 November.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "packs_per_person",
+            "type": "number",
+            "description": "Packs on which state cigarette tax was paid, divided by the whole population, children included.",
+            "constraints": {
+              "required": true,
+              "minimum": 0,
+              "maximum": 300
+            }
+          },
+          {
+            "name": "price_usd",
+            "type": "number",
+            "description": "Average price of a pack on 1 November, in dollars of the time. Includes federal and state cigarette tax, not sales tax.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "price_2019_usd",
+            "type": "number",
+            "description": "The same price in November 2019 dollars, adjusted with the consumer price index (CPI-U).",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "state_tax_usd",
+            "type": "number",
+            "description": "State cigarette tax per pack, for the fiscal year ending 30 June, in dollars of the time.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "federal_tax_usd",
+            "type": "number",
+            "description": "Federal cigarette tax per pack of 20 on 1 November, in dollars of the time. Same in every state.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "federal_and_state_tax_usd",
+            "type": "number",
+            "description": "Federal and state tax per pack together on 1 November, as the source gives it. Can differ from the two columns before it if a state changed its tax after June.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tax_share_of_price_pct",
+            "type": "number",
+            "description": "Federal and state tax as a percentage of the average price.",
+            "constraints": {
+              "required": true,
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "state_tax_revenue_usd",
+            "type": "integer",
+            "description": "State cigarette tax collected in the fiscal year ending 30 June, before costs, in dollars of the time.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "population",
+            "type": "integer",
+            "description": "Census Bureau population estimate for 1 July. Used to work out the United States rows.",
+            "constraints": {
+              "required": true,
+              "minimum": 1
+            }
+          }
+        ],
+        "primaryKey": [
+          "state_code",
+          "year"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "packs-per-person",
+      "title": "Cigarette packs sold per person in the US fell by three quarters, from 134 in 1978 to 34 in 2019",
+      "description": "Packs sold in a year for every person, children included, from 1970 to 2019. New York went from 119 to 12. New Hampshire, where tax is lower than in neighboring states, still sold 78. These are packs sold in a state, not packs smoked by the people who live there.",
+      "resources": [
+        "by-state"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 380,
+        "padding": {
+          "right": 125
+        },
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.packs_per_person)",
+            "as": "v"
+          },
+          {
+            "filter": {
+              "field": "state",
+              "oneOf": [
+                "United States",
+                "New Hampshire",
+                "New York"
+              ]
+            }
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "calculate": "datum.state + ' ' + format(datum.v, '.0f')",
+            "as": "lab"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "title": null,
+            "scale": {
+              "domainMin": 1970,
+              "nice": false,
+              "zero": false
+            },
+            "axis": {
+              "format": "d",
+              "values": [
+                1970,
+                1980,
+                1990,
+                2000,
+                2010,
+                2019
+              ],
+              "grid": false
+            }
+          },
+          "y": {
+            "field": "v",
+            "type": "quantitative",
+            "title": "Packs sold per person in the year",
+            "scale": {
+              "domainMin": 0,
+              "domainMax": 300
+            },
+            "axis": {
+              "tickCount": 6
+            }
+          },
+          "color": {
+            "field": "state",
+            "type": "nominal",
+            "legend": null,
+            "scale": {
+              "domain": [
+                "United States",
+                "New Hampshire",
+                "New York"
+              ],
+              "range": [
+                "#111827",
+                "#8b929d",
+                "#8b929d"
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "datum.state !== 'United States'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.state === 'United States'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 3.5
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === datum.last"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 7,
+              "fontSize": 13,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.state === 'United States' && datum.yr === 1978"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 70,
+              "opacity": 1
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.state === 'United States' && datum.yr === 1978"
+              },
+              {
+                "calculate": "format(datum.v, '.0f') + ' in 1978'",
+                "as": "pk"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "dy": -14,
+              "fontSize": 13,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "text": {
+                "field": "pk"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "states-2019",
+      "title": "New Hampshire sold 78 packs per person in 2019, New York 12 and Washington, DC 9",
+      "description": "Packs sold per person in the year to June 2019, by state, with the country as a whole in black. The four highest are New Hampshire, West Virginia, Kentucky and Missouri. People buy across state lines, so a high bar doesn't always mean that more people smoke there.",
+      "resources": [
+        "by-state"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": {
+          "step": 18
+        },
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.packs_per_person)",
+            "as": "v"
+          },
+          {
+            "filter": "datum.yr === 2019"
+          },
+          {
+            "calculate": "toNumber(datum.price_usd)",
+            "as": "p"
+          },
+          {
+            "calculate": "format(datum.v, '.0f')",
+            "as": "lab"
+          },
+          {
+            "calculate": "datum.state === 'District of Columbia' ? 'Washington, DC' : datum.state",
+            "as": "place"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "place",
+            "type": "nominal",
+            "title": null,
+            "sort": {
+              "field": "v",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "labelFontSize": 12,
+              "labelLimit": 160,
+              "ticks": false,
+              "domain": false,
+              "labelPadding": 8
+            }
+          },
+          "x": {
+            "field": "v",
+            "type": "quantitative",
+            "title": "Packs sold per person, year to June 2019",
+            "scale": {
+              "domainMin": 0,
+              "domainMax": 85,
+              "nice": false
+            },
+            "axis": {
+              "tickCount": 5
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": 12
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.state === 'United States'",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "place",
+                  "title": "State"
+                },
+                {
+                  "field": "v",
+                  "title": "Packs per person",
+                  "format": ".1f"
+                },
+                {
+                  "field": "p",
+                  "title": "Price of a pack, $",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
